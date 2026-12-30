@@ -65,20 +65,30 @@ public class CategoriesController
         return ResponseEntity.status(HttpStatus.CREATED).body(newCategory);
     }
 
-    // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
-    // add annotation to ensure that only an ADMIN can call this function
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category)
-    {
-        // update the category by id and return the updated category (200 OK)
-        return null;
+    // update a category and return it, 404 if not found, admin only
+    @PutMapping("{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Category> updateCategory(@PathVariable int id, @RequestBody Category category) {
+        Category updatedCategory = categoryService.update(id, category);
+
+        // service returns null when there is nothing to update
+        if (updatedCategory == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedCategory);
     }
 
+    // delete a category and return status 204, 404 if not found, admin only
+    @DeleteMapping("{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteCategory(@PathVariable int id) {
+        // check that the category exists before deleting it
+        if (categoryService.getById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
 
-    // add annotation to call this method for a DELETE action - the url path must include the categoryId
-    // add annotation to ensure that only an ADMIN can call this function
-    public ResponseEntity<Void> deleteCategory(@PathVariable int id)
-    {
-        // delete the category by id and return status 204 No Content
-        return null;
+        categoryService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
