@@ -27,6 +27,7 @@ public class ProductService
                        .filter(p -> minPrice == null || p.getPrice().compareTo(minPrice) >= 0)
                        .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
                        .filter(p -> subCategory == null || subCategory.equalsIgnoreCase(p.getSubCategory()))
+
                         // this line causes the method to return only featured products
                         // .filter(Product::isFeatured)
                        .toList();
@@ -58,6 +59,10 @@ public class ProductService
         existing.setSubCategory(product.getSubCategory());
         existing.setFeatured(product.isFeatured());
         existing.setImageUrl(product.getImageUrl());
+
+        // every field in the product model is being updated except product stock
+        existing.setStock(product.getStock());
+
         return productRepository.save(existing);
     }
 
