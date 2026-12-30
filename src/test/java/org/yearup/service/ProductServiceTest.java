@@ -9,6 +9,7 @@ import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -39,5 +40,28 @@ class ProductServiceTest {
 
         // Assert
         assertEquals(2, results.size());
+    }
+
+    @Test
+    void update_shouldUpdateProductStock() {
+        // Arrange
+        Product existing = new Product();
+        existing.setProductId(1);
+        existing.setStock(25);
+
+        Product updated = new Product();
+        updated.setStock(100);
+
+        when(productRepository.findById(1))
+                .thenReturn(Optional.of(existing));
+
+        when(productRepository.save(existing))
+                .thenReturn(existing);
+
+        // Act
+        Product result = productService.update(1, updated);
+
+        // Assert
+        assertEquals(100, result.getStock());
     }
 }
